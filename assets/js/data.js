@@ -19,13 +19,14 @@ FORGE.config = {
 };
 
 // Training sessions, keyed by JS weekday: 0 = Sunday … 6 = Saturday.
-// Each entry is [start, end] in 24-hour time.
+// Each entry is [start, end, type] in 24-hour time.
+// type: "boxing" (default), "fitness" or "kids".
 FORGE.hours = {
-  0: [],
+  0: [["06:00", "07:30", "fitness"], ["15:30", "17:30"], ["17:30", "19:30", "kids"]],
   1: [["10:00", "12:00"], ["19:00", "21:00"]],
   2: [["10:00", "12:00"]],
   3: [["10:00", "12:00"], ["19:00", "21:00"]],
   4: [["10:00", "12:00"]],
   5: [["10:00", "12:00"], ["19:00", "21:00"]],
-  6: [["16:00", "18:00"]],
+  6: [["10:30", "12:00", "fitness"], ["14:30", "16:00", "kids"], ["16:00", "18:00"]],
 };

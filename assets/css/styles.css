@@ -2396,3 +2396,11 @@ select.input {
 .pl-word { letter-spacing: 0.18em; margin-right: -0.18em; }
 .pl-big { letter-spacing: 0.14em; margin-right: -0.14em; }
 .pl-text { gap: clamp(12px, 2.2vw, 26px); }
+
+/* Session types */
+.slot-fitness { --c: #ffffff; }
+.bg-raised .slot-fitness { --c: #0a0a0a; }
+.slot-kids { --c: #ff7a7a; }
+.wk-bar.wk-fitness { background: #e6e6e6; }
+.wk-bar.wk-kids { background: #ff8a8a; }
+.wk-bar.wk-fitness em, .wk-bar.wk-kids em { color: #0a0a0a; }

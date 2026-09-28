@@ -10,10 +10,12 @@
 
   function sessions(d) {
     return (H[d] || []).map(function (r) {
-      return { start: U.toMin(r[0]), end: U.toMin(r[1]) };
+      return { start: U.toMin(r[0]), end: U.toMin(r[1]), type: r[2] || "boxing" };
     });
   }
   function label(s) {
+    if (s.type === "fitness") return "Fitness session";
+    if (s.type === "kids") return "Kids session";
     if (s.start < 12 * 60) return "Morning session";
     if (s.start < 17 * 60) return "Afternoon session";
     return "Evening session";
@@ -41,7 +43,7 @@
     sessions(d).forEach(function (s) { total++; minutes += s.end - s.start; });
   });
   document.querySelectorAll("[data-count-sessions]").forEach(function (el) { el.textContent = total; });
-  document.querySelectorAll("[data-count-hours]").forEach(function (el) { el.textContent = minutes / 60; });
+  document.querySelectorAll("[data-count-hours]").forEach(function (el) { el.textContent = Math.round(minutes / 6) / 10; });
 
   /* ---------------------------------------------------------------
      Home: next sessions board
@@ -88,7 +90,7 @@
         ? list.map(function (s) {
             var st = state(s, isToday, mins);
             return (
-              '<li class="slot slot-' + (s.start < 12 * 60 ? "am" : s.start < 17 * 60 ? "pm" : "eve") + (st ? " is-" + st : "") + '">' +
+              '<li class="slot slot-' + (s.type !== "boxing" ? s.type : s.start < 12 * 60 ? "am" : s.start < 17 * 60 ? "pm" : "eve") + (st ? " is-" + st : "") + '">' +
                 '<span class="slot-kind label">' + label(s) + "</span>" +
                 '<span class="slot-time">' + U.fmtTime(s.start, { short: true }) + '<span aria-hidden="true"> → </span><span class="sr-only"> to </span>' + U.fmtTime(s.end, { short: true }) + "</span>" +
                 '<span class="slot-meta">' + hrs(s.end - s.start) + (st === "now" ? ' · <b>On now</b>' : st === "past" ? " · Finished" : "") + "</span>" +
@@ -107,13 +109,13 @@
 
   /* Timetable page: week at a glance, drawn to scale (8 AM – 10 PM) */
   var chart = document.querySelector("[data-weekchart]");
-  var FROM = 8 * 60, TO = 22 * 60;
+  var FROM = 6 * 60, TO = 22 * 60;
   function pct(m) { return ((m - FROM) / (TO - FROM)) * 100; }
   function renderChart() {
     if (!chart) return;
     var today = new Date().getDay();
     var ticks = "";
-    for (var h = 8; h <= 22; h += 2) {
+    for (var h = 6; h <= 22; h += 2) {
       ticks += '<span style="left:' + pct(h * 60) + '%">' + U.fmtTime(h * 60, { short: true }).replace(" ", "") + "</span>";
     }
     var now = new Date();
@@ -123,7 +125,7 @@
       '<div class="wk-axis" aria-hidden="true"><span></span><div class="wk-ticks">' + ticks + "</div></div>" +
       WEEK.map(function (d) {
         var bars = sessions(d).map(function (s) {
-          return '<span class="wk-bar" style="left:' + pct(s.start) + "%;width:" + (pct(s.end) - pct(s.start)) + '%" title="' + range(s) + '"><em>' + range(s) + "</em></span>";
+          return '<span class="wk-bar wk-' + s.type + '" style="left:' + pct(s.start) + "%;width:" + (pct(s.end) - pct(s.start)) + '%" title="' + range(s) + '"><em>' + range(s) + "</em></span>";
         }).join("");
         return (
           '<div class="wk-row' + (d === now.getDay() ? " is-today" : "") + '"><span class="wk-day">' + U.DAY_SHORT[d] + "</span>" +
